@@ -1,0 +1,7 @@
+/.idea
+/build
+/out
+build.xml
+compilador.jar
+compilador_pascal.iml
+manifest.mf
