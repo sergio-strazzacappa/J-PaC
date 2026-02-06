@@ -11,7 +11,6 @@ package error;
  */
  
 public class Error {
-
     private int codigo;
 
     public Error(int codigo) {
