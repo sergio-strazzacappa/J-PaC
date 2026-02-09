@@ -1,4 +1,0 @@
-Ejemplo1.pas: Error de comentario no cerrado.
-Ejemplo2.pas: Error de comentario no abierto.
-Ejemplo3.pas: Token no reconocido.
-Ejemplo4.pas: Controla número de linea en error.

@@ -1,4 +1,4 @@
-package analizadores;
+package analizador;
 
 import java.io.*;
 import java.util.*;
@@ -6,11 +6,12 @@ import token.*;
 import error.Error;
 import error.ErrorLexico;
 
-public class AnalizadorLexico{
+public class AnalizadorLexico {
     private int linea;
     private char siguienteCaracter;
     private HashMap<String, Palabra> palabrasReservadas;
     private FileReader programa;
+    private static final int EOF = 65535;
 
     /*
      * Constructor del analizador léxico, inicialmente almacena
@@ -59,40 +60,46 @@ public class AnalizadorLexico{
 
     public Token obtenerSiguienteToken() throws IOException {
 	    Token token = null;
-
-        // avanza sobre los caracteres que no es necesario devolver al
-        // analizador sintáctico
-        char c = this.siguienteCaracter;
-	    while (c == ' ' || c == '\t' || c == '\n' || c == '{' || c == '}' || c == '\r') {
-            if (c == ' ' || c == '\t' || c == '\n') {
-                this.espacios();
-            } else if (c == '{') {
-		        this.comentarios();
-            } else if (c == '}') {
-		        ErrorLexico e = new ErrorLexico(3, this.linea);
-		        e.mensaje();
-            } else if (c == '\r') {
-		        this.siguienteCaracter = (char)this.programa.read();
-            }
-            c = this.siguienteCaracter;
-        }
-
         boolean tokenEncontrado = false;
+        char c = this.siguienteCaracter;
 
-        while (!tokenEncontrado && c != 65535) {
-            if (c >= '0' && c <= '9') {
+        while (!tokenEncontrado && c != EOF) {
+            if (esDigito((c))) {
                 token = this.digitos();
                 tokenEncontrado = true;
-            } else if ((c >= 'A' && c <= 'Z') || c == '_' || (c >= 'a' && c <= 'z')) {
+            } else if (esLetra((c))) {
                 token = this.palabras();
                 tokenEncontrado = true;
             } else if (esCaracterEspecial(c)) {
                 token = this.caracteresEspeciales();
                 tokenEncontrado = true;
             } else {
-                ErrorLexico e = new ErrorLexico(4, this.linea);
-                e.mensaje();
+                // Espacio, comentario, salto de línea
+                ErrorLexico e;
+
+                switch (c) {
+                    case ' ':
+                    case '\t':
+                    case '\r':
+                    case '\n':
+                        this.espacios();
+                        break;
+                    case '{':
+                        this.comentarios();
+                        break;
+                    case '}':
+                        e = new ErrorLexico(3, this.linea);
+                        e.mensaje();
+                        this.siguienteCaracter = (char)this.programa.read();
+                        break;
+                    default:
+                        e = new ErrorLexico(4, this.linea);
+                        e.mensaje();
+                        this.siguienteCaracter = (char)this.programa.read();
+                        break;
+                }
             }
+            c = this.siguienteCaracter;
         }
         
         if (token == null){
@@ -106,7 +113,7 @@ public class AnalizadorLexico{
     // Elimina los espacios en blanco y saltos de línea
     private void espacios() throws IOException {
         char c = this.siguienteCaracter;
-	    while (c == ' ' || c == '\t' || c == '\n') {
+	    while (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
             if (c == '\n') {
 		        this.linea++;
             }
@@ -118,7 +125,8 @@ public class AnalizadorLexico{
     // Elimina los comentarios
     private void comentarios() throws IOException {
         char c = this.siguienteCaracter;
-        while (c != '}') {
+        int linea = this.linea;
+        while (c != '}' && c != EOF) {
             this.siguienteCaracter = (char)this.programa.read();
             c = this.siguienteCaracter;
 
@@ -126,9 +134,9 @@ public class AnalizadorLexico{
                 this.linea++;
             }
 
-            if (c == 65535) {
+            if (c == EOF) {
                 // Error EOF
-		        ErrorLexico e = new ErrorLexico(2, this.linea);
+		        ErrorLexico e = new ErrorLexico(2, linea);
 		        e.mensaje();
             }
 	    }
@@ -171,6 +179,14 @@ public class AnalizadorLexico{
 	    }
 
 	    return token;
+    }
+
+    private boolean esDigito(char c) {
+        return c >= '0' && c <= '9';
+    }
+
+    private boolean esLetra(char c) {
+        return c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
     }
 
     private boolean esCaracterEspecial(char c) {

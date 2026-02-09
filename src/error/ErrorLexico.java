@@ -33,17 +33,17 @@ public class ErrorLexico extends Error {
             case 2: 
                 System.err.print("Error léxico: comentario no cerrado");
                 System.err.println(" en linea " + this.getLinea());
-		        System.exit(0);
+                //System.exit(0);
 		        break;
             case 3:
 		        System.err.print("Error léxico: comentario no abierto");
                 System.err.println(" en linea " + this.getLinea());
-		        System.exit(0);
+		        //System.exit(0);
 		        break;
             case 4:
 		        System.err.print("Error léxico: token no reconocido");
                 System.err.println(" en linea " + this.getLinea());
-		        System.exit(0);
+		        //System.exit(0);
 		        break;
             default:
                 System.err.println("Código de error incorrecto");
